@@ -78,14 +78,30 @@ def _math_prefix(text: str) -> str:
             return prefix
 
 
-def md_to_html(text: str) -> str:
+def _split_close_braces(tex: str) -> str:
+    """Раздвигает подряд идущие `}` в формулах cloze-карточек.
+
+    Anki считает концом пропуска первую пару `}}` в поле Text. Вложенные
+    группы LaTeX дают такую пару внутри формулы (`F_{\\text{упр}}`,
+    `\\frac{s}{v_{\\text{ср}}}`), и пропуск обрывается на ней: остаток
+    формулы становится обычным текстом, а MathJax его не рендерит. Пробел
+    между закрывающими скобками в math-режиме не виден, зато пары `}}`
+    больше нет.
+    """
+    return re.sub(r"\}(?=\})", "} ", tex)
+
+
+def md_to_html(text: str, split_cloze_braces: bool = False) -> str:
     # 1. Прячем формулы: метка уникальна для вызова, markdown её не трогает,
     #    а обратная подстановка возвращает LaTeX как есть.
     prefix = _math_prefix(text)
     math_spans: list[str] = []
 
     def stash(m):
-        math_spans.append(m.group(0))
+        span = m.group(0)
+        if split_cloze_braces:
+            span = _split_close_braces(span)
+        math_spans.append(span)
         return f"{prefix}Z{len(math_spans) - 1}@@"
 
     text = _MATH_RE.sub(stash, text)
@@ -265,7 +281,10 @@ def parse_cards(md_file: Path, media_map: dict, tts_lang: str = TTS_LANG_DEFAULT
             else:
                 text_md, extra_md = raw, ""
 
-            text_html = resolve_tts(resolve_images(md_to_html(text_md), md_file.parent, media_map), lang)
+            text_html = resolve_tts(
+                resolve_images(md_to_html(text_md, split_cloze_braces=True), md_file.parent, media_map),
+                lang,
+            )
             extra_html = (
                 resolve_tts(resolve_images(md_to_html(extra_md), md_file.parent, media_map), lang)
                 if extra_md
