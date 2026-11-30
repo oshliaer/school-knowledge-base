@@ -17,6 +17,11 @@ CSV: `deck.yaml`, `countries.csv`, `overrides.yaml`, `flags/`, `flags.csv`,
 [scripts/csv2anki.py](scripts/csv2anki.py); это разные конвейеры, команды — в
 [CLAUDE.md](CLAUDE.md).
 
+## Другие материалы
+
+`Бланки/` — печатные рабочие листы для занятий (сейчас — бланки минитемы ОГЭ
+по физике). Это не колоды: `deck.yaml` нет, в `.apkg` не собираются.
+
 ## Каркас карточек
 
 Полный синтаксис — в [CLAUDE.md](CLAUDE.md), раздел «Формат карточек».
