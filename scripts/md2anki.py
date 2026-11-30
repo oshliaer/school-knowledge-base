@@ -99,7 +99,10 @@ def md_to_html(text: str, split_cloze_braces: bool = False) -> str:
 
     def stash(m):
         span = m.group(0)
-        if split_cloze_braces:
+        # Пропуск, целиком лежащий внутри формулы (`\(x = {{c1::2}}\)`),
+        # не трогаем: его `}}` — разделитель cloze, а не скобки LaTeX-группы.
+        # Раздвигать можно только формулы без маркеров внутри.
+        if split_cloze_braces and "{{c" not in span:
             span = _split_close_braces(span)
         math_spans.append(span)
         return f"{prefix}Z{len(math_spans) - 1}@@"
