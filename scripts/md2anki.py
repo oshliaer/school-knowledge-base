@@ -303,13 +303,20 @@ def parse_cards(md_file: Path, media_map: dict, tts_lang: str = TTS_LANG_DEFAULT
 
 
 def build_models(deck_name: str, subject_dir: Path) -> dict:
-    """Create genanki models with stable IDs scoped to this deck."""
+    """Create genanki models with stable IDs scoped to this deck.
+
+    Имя типа включает колоду: иначе все Markdown-колоды создают типы
+    «Basic»/«Cloze», Anki делает имена уникальными в пределах коллекции и
+    добавляет «+» — у пользователя появляется «Basic+++++» без указания
+    колоды. ID типа считается от deck_name, а не от имени типа, поэтому
+    переименование типа не ломает обновление заметок.
+    """
     css_file = subject_dir / "styles.css"
     css = css_file.read_text(encoding="utf-8") if css_file.exists() else ""
     return {
         "basic": genanki.Model(
             make_id(f"{deck_name}:model:basic"),
-            "Basic",
+            f"{deck_name} · Basic",
             fields=[{"name": "Front"}, {"name": "Back"}],
             templates=[{
                 "name": "Card 1",
@@ -320,7 +327,7 @@ def build_models(deck_name: str, subject_dir: Path) -> dict:
         ),
         "basic-reversed": genanki.Model(
             make_id(f"{deck_name}:model:basic-reversed"),
-            "Basic (and reversed card)",
+            f"{deck_name} · Basic (and reversed card)",
             fields=[{"name": "Front"}, {"name": "Back"}],
             templates=[
                 {
@@ -338,7 +345,7 @@ def build_models(deck_name: str, subject_dir: Path) -> dict:
         ),
         "cloze": genanki.Model(
             make_id(f"{deck_name}:model:cloze"),
-            "Cloze",
+            f"{deck_name} · Cloze",
             fields=[{"name": "Text"}, {"name": "Extra"}],
             templates=[{
                 "name": "Cloze",
